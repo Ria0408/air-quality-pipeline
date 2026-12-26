@@ -34,8 +34,16 @@ for source, (url, variables) in SOURCES.items():
             "end_date": end.isoformat(),
             "timezone": "Asia/Kolkata",
         }
-        response = requests.get(url, params=params, timeout=120)
-        response.raise_for_status()
+        for attempt in range(1, 6):
+            try:
+                response = requests.get(url, params=params, timeout=120)
+                response.raise_for_status()
+                break
+            except requests.RequestException as error:
+                print(f"{source} {city}: attempt {attempt} failed ({error})")
+                if attempt == 5:
+                    raise
+                time.sleep(30 * attempt)
         (folder / f"{city}.json").write_text(response.text, encoding="utf-8")
         print(f"{source} {city}: saved")
         time.sleep(10)  # go easy on the free API
