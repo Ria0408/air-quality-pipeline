@@ -19,7 +19,7 @@ CITIES = {
     "jaipur": (26.91, 75.79),
 }
 
-folder = Path("data/air_quality") / f"ingest_date={date.today()}"
+folder = Path("data/raw/air_quality") / f"ingest_date={date.today()}"
 folder.mkdir(parents=True, exist_ok=True)
 
 failed = []
