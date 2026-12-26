@@ -1,0 +1,4 @@
+name: air_quality
+version: "1.0"
+profile: air_quality
+model-paths: ["models"]

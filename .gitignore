@@ -1,0 +1,9 @@
+data/
+*.duckdb
+*.duckdb.wal
+.env
+__pycache__/
+transform/target/
+transform/logs/
+logs/
+.user.yml

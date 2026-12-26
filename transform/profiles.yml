@@ -1,0 +1,6 @@
+air_quality:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../air_quality.duckdb
