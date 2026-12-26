@@ -17,7 +17,7 @@ jobs:
 
       - name: Restore data and database
         id: cache
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: |
             data
@@ -34,9 +34,18 @@ jobs:
       - run: python ingest_weather.py
       - run: python ingest_air.py
       - run: python load_duck.py
+      - name: Save data and database
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            data
+            air_quality.duckdb
+          key: pipeline-${{ github.run_id }}
 
       - run: dbt run
         working-directory: transform
+      - name: Show latest reading
+        run: python -c "import duckdb; print(duckdb.connect('air_quality.duckdb').sql('select current_date as today, max(observed_at) as latest from fact_air_q_hr'))"
 
       - run: dbt test
         working-directory: transform
