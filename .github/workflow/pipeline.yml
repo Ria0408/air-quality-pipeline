@@ -1,0 +1,42 @@
+name: daily-pipeline
+
+on:
+  schedule:
+    - cron: "30 2 * * *"   # 02:30 UTC = 8:00 AM IST
+  workflow_dispatch:        # adds a manual "Run workflow" button
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Restore data and database
+        id: cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            data
+            air_quality.duckdb
+          key: pipeline-${{ github.run_id }}
+          restore-keys: pipeline-
+
+      - run: pip install -r requirements.txt
+
+      - name: Backfill (only when nothing was restored)
+        if: steps.cache.outputs.cache-matched-key == ''
+        run: python backfill.py
+
+      - run: python ingest_weather.py
+      - run: python ingest_air.py
+      - run: python load_duck.py
+
+      - run: dbt run
+        working-directory: transform
+
+      - run: dbt test
+        working-directory: transform
